@@ -2,10 +2,12 @@ import {api,repo,site,requested,create} from './runtime.js'
 import {projectKey,source,film,thumbnail,removeProject,commit,eraseCache,get,saveFile} from './store.js'
 import {clean} from './graph.js'
 import {sampleFiles} from './demo.js'
+import {narrowView} from './mobile.js'
 
 // Install the adapter before importing the shared editor. Desktop never imports this module.
 window.videoWorkflowWeb={api,projectKey,source,film,thumb:thumbnail,ready,help,demo,review,reviewFiles,storage,desktop,share,transfer,patchInfo}
-const {$,q,all,toast,tip,bytes,esc,dialog,icon,download}=await import('../ui/ui.js')
+const ui=await import('../ui/ui.js')
+const {$,all,toast,tip,bytes,esc,dialog,icon,download}=ui
 let app
 const endButton='<button class="btn primary close">知道了</button>'
 const desktopLink='<a class="btn" target="_blank" rel="noopener noreferrer" href="'+repo+'#readme">'+icon('Download')+'获取桌面版</a>'
@@ -56,6 +58,7 @@ async function ready(studio){
  app=studio
  $('engine').title='素材、项目和导出版本保存在本设备的浏览器中'
  $('tryDemo').onclick=demo
+ window.videoWorkflowWeb.sync=narrowView(app,ui,window.videoWorkflowWeb)
  if(!window.VideoEncoder)toast('浏览器不支持导出，可编辑流程并下载。建议使用新版 Chrome 或 Edge。',true,8000)
  const request=requested(),selected=app.boot.templates.find(t=>t.id===request)
  if(request){

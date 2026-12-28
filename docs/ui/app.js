@@ -62,6 +62,7 @@ class Studio{
   $('undo').disabled=!this.undo.length||this.working;$('redo').disabled=!this.redo.length||this.working
   for(const id of ['projects','templates','plan','preview','runMenu','layout','rename','options','blankTemplates'])$(id).disabled=this.working
   $('app').classList.toggle('working',this.working)
+  if(web){$('tryDemo').disabled=this.working;web.sync?.()}
   $('inspector').inert=this.working;$('footAction').inert=this.working
   $('library').inert=this.working
  }

@@ -8,7 +8,7 @@
 
 [打开画布](https://playerc0419.github.io/video-workflow/) · [按参考节奏剪](https://playerc0419.github.io/video-workflow/?template=remake) · [已有视频精修](https://playerc0419.github.io/video-workflow/?template=polish)
 
-无需安装即可拖入视频和照片，保存工作流、修改分镜、预览、标注和下载短片。点击「试剪示例」会创建独立项目，用三张程序生成的风景画面体验操作。建议使用新版桌面 Chrome 或 Edge。左下角有使用指南。
+无需安装即可拖入视频和照片，保存工作流、修改分镜、预览、标注和下载短片。点击「试剪示例」会创建独立项目，用三张程序生成的风景画面体验操作。建议使用新版桌面 Chrome 或 Edge。左下角有使用指南。手机默认显示便于点击的步骤列表，底部可切换为可拖拽的节点画布。
 
 | 能力 | 网页镜像 | Windows 桌面版 |
 | --- | --- | --- |
