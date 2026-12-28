@@ -1,5 +1,6 @@
 # Local-only workspaces, model files and generated media
 /data/
+/dist/
 /studio/本机设置.json
 /studio/models/
 /工作区/
