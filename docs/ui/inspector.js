@@ -99,7 +99,7 @@ export class Panels{
    '<div class="two">'+control('byFolder','文件夹','FolderOpen')+control('byPath',web?'试剪示例':'粘贴路径',web?'Play':'Clipboard')+'</div>'
   return deck+(list.length?'<div class="line sectionTitle"><b>已选 '+ids.length+' / '+list.length+'</b><span class="grow"></span>'+(audio?'':'<button class="link" id="chooseAll">全选</button>')+'<button class="link" id="chooseNone">清空</button></div>'+
    '<div class="assetList">'+list.map(m=>'<div class="assetRow"><label class="checkedAsset"><input '+(ids.includes(m.id)?'checked':'')+' type="'+(audio?'radio':'checkbox')+'" name="assetPick" value="'+m.id+'">'+this.img(m)+'<span><b title="'+esc(m.name)+'">'+esc(m.name)+'</b><small class="'+(m.missing?'danger':'')+'">'+esc(meta(m))+'</small></span></label><button class="ico" data-detail="'+m.id+'" title="查看素材或修改标签">'+icon('Pencil',14)+'</button></div>').join('')+'</div>':'')+
-   (web?'<p class="small webNote">拖入视频或图片即可开始。素材保存在此浏览器，无需上传。示例会单独新建项目。</p>':'<p class="small">选择文件或路径会引用原件。拖入文件会在本机项目里保存副本。</p>')
+   (web?'<p class="small webNote">拖入视频或图片即可开始。'+(a.boot.temporary?'素材仅在本次打开期间可用。':'素材保存在此浏览器，无需上传。')+'示例会单独新建项目。</p>':'<p class="small">选择文件或路径会引用原件。拖入文件会在本机项目里保存副本。</p>')
  }
  mediaEvents(n){
   const a=this.a,b=$('chooseFiles')

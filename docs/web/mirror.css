@@ -1,4 +1,10 @@
 /* Browser-only controls alongside the desktop editor. */
+.temporary #app{height:calc(100dvh - 38px)}
+#startNotice{position:fixed;z-index:300;inset:50% auto auto 50%;transform:translate(-50%,-50%);width:min(92vw,420px);padding:24px;background:white;border:1px solid var(--line);box-shadow:0 12px 34px #18352926;border-radius:16px;overflow-wrap:anywhere}
+#startNotice p{margin:12px 0 18px;color:var(--sub)}
+#temporary{height:38px;display:flex;align-items:center;justify-content:center;gap:12px;background:#fff1d6;color:#714719;font-size:13px;padding:0 7px}
+#temporary button{color:#714719;font-weight:600;text-decoration:underline;text-underline-offset:3px}
+@media(max-width:570px){#temporary{font-size:11px;gap:5px}#temporary b{display:none}}
 .rightOff #right *, .leftOff #left *{visibility:hidden!important;pointer-events:none;transition:none!important}
 .webBadge{font-size:11px;line-height:20px;font-weight:600;color:var(--teal);padding:0 7px;border-radius:6px;background:var(--tint);margin-left:-3px}
 #tryDemo{color:var(--teal);border:1px solid #c5e0d7}

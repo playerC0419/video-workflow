@@ -1,11 +1,11 @@
 import {api,repo,site,requested,create} from './runtime.js'
-import {projectKey,source,film,thumbnail,removeProject,commit,eraseCache,get,saveFile} from './store.js'
+import {remember,source,film,thumbnail,removeProject,commit,eraseCache,get,saveFile} from './store.js'
 import {clean} from './graph.js'
 import {sampleFiles} from './demo.js'
 import {narrowView} from './mobile.js'
 
 // Install the adapter before importing the shared editor. Desktop never imports this module.
-window.videoWorkflowWeb={api,projectKey,source,film,thumb:thumbnail,ready,help,demo,review,reviewFiles,storage,desktop,share,transfer,patchInfo}
+window.videoWorkflowWeb={api,remember,source,film,thumb:thumbnail,ready,help,demo,review,reviewFiles,storage,desktop,share,transfer,patchInfo}
 const ui=await import('../ui/ui.js')
 const {$,all,toast,tip,bytes,esc,dialog,icon,download}=ui
 let app
@@ -21,7 +21,7 @@ function help(){
   ['WandSparkles','改某一帧','暂停预览，点「精修这一刻」。网页支持选区或涂抹、锐化、调光、冷暖、模糊和精修图片叠入。'],
   ['MonitorPlay','浏览器短片导出','在新版 Chrome 或 Edge 中使用。预览最长边 960，导出最高 1080p、180 秒、7200 帧。优先 MP4，不支持时尝试 WebM。'],
   ['Download','桌面版能做什么','本地 AI 识别、消除、换背景、运动跟踪、剪映草稿、4K 和长片输出需要桌面版。两版共用流程 JSON 格式。'],
-  ['HardDrive','素材保存在此浏览器','不会把视频传到服务器。清除站点数据会删除本地项目。请保存原件，及时下载视频和流程。复制网站地址不会分享项目。']
+  ['HardDrive',app.boot.temporary?'临时工作区':'素材保存在此浏览器',app.boot.temporary?'此浏览器不允许持久保存，离开前请下载影片和工作流。':'不会把视频传到服务器。清除站点数据会删除本地项目。请保存原件，及时下载视频和流程。复制网站地址不会分享项目。']
  ]
  const d=dialog('网页工作流指南','<div class="helpGrid">'+rows.map(([ic,h,s])=>'<article><h3>'+icon(ic)+esc(h)+'</h3><p>'+esc(s)+'</p></article>').join('')+
   '</div><hr><p class="small">F 适应画布　空格拖动　Shift 多选　Ctrl + Z 撤销　Delete 删除</p>',
@@ -56,7 +56,16 @@ async function demo(){
 }
 async function ready(studio){
  app=studio
- $('engine').title='素材、项目和导出版本保存在本设备的浏览器中'
+ document.getElementById('startNotice')?.remove()
+ if(app.boot.temporary){
+  document.documentElement.classList.add('temporary')
+  const notice=document.createElement('div')
+  notice.id='temporary';notice.setAttribute('role','status')
+  notice.innerHTML='<b>临时工作区</b><span>此浏览器未开放存储，刷新前请下载。</span><button id="temporarySave">保存流程</button>'
+  $('app').before(notice)
+  $('temporarySave').onclick=()=>app.projects.export()
+  $('engine').title='项目仅在此标签页中临时可用。'
+ }else $('engine').title='素材、项目和导出版本保存在本设备的浏览器中'
  $('tryDemo').onclick=demo
  window.videoWorkflowWeb.sync=narrowView(app,ui,window.videoWorkflowWeb)
  if(!window.VideoEncoder)toast('浏览器不支持导出，可编辑流程并下载。建议使用新版 Chrome 或 Edge。',true,8000)
@@ -113,7 +122,7 @@ async function storage(){
  await app.flush()
  const p=app.doc,size=[...p.assets,...p.history].reduce((a,v)=>a+(v.bytes||0),0)
  const d=dialog('管理本地存储','<h3>'+esc(p.name)+'</h3><p>'+p.assets.length+' 份素材 · '+p.history.length+' 个视频版本 · 媒体合计 '+bytes(size)+'</p>'+
-  tip('文件保存在此浏览器中。清除网站数据、关闭隐私窗口或设备空间不足，都可能导致项目丢失。请另行保留原件和重要版本。')+
+  tip(app.boot.temporary?'此浏览器只提供临时空间，关闭或刷新前请下载流程和成片。':'文件保存在此浏览器中。清除网站数据、关闭隐私窗口或设备空间不足，都可能导致项目丢失。请另行保留原件和重要版本。')+
   '<button class="listRow" id="backupFlow">'+icon('FileDown')+'下载可复用的流程结构</button>'+
   '<button class="listRow" id="clearCache">'+icon('Trash2')+'清空网页取材搜索缓存</button>'+
   '<button class="listRow danger" id="dropProject">'+icon('Trash2')+'删除这个浏览器中的当前项目</button>',endButton)
@@ -122,7 +131,9 @@ async function storage(){
  $('dropProject').onclick=()=>{
   const prompt=dialog('确认删除本地项目',tip('「'+p.name+'」的画布、素材副本和预览记录将从这个浏览器删除，操作不可撤销。其他项目和原件不受影响。','warn'),
    '<button class="btn close">取消</button><button class="btn danger" id="removeNow">删除项目</button>')
-  $('removeNow').onclick=async()=>{await removeProject(p.id);localStorage.removeItem(projectKey);prompt.close();location.reload()}
+  $('removeNow').onclick=async()=>{await removeProject(p.id);remember(null);prompt.close()
+  if(app.boot.temporary){const data=await api('bootstrap');await app.open(await api('state?pid='+data.projects[0].id))}
+  else location.reload()}
  }
 }
 await import('../ui/app.js')

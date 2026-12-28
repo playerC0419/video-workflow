@@ -1,5 +1,5 @@
 import schema from './spec.js'
-import {all,get,put,commit,checkRev,stamp,asFileName,uid,pick,openMedia,expose} from './store.js'
+import {temporary,all,get,put,commit,checkRev,stamp,asFileName,uid,pick,openMedia,expose} from './store.js'
 import {start,poll} from './engine.js'
 import {clean} from './graph.js'
 import {localLook} from './draw.js'
@@ -33,15 +33,16 @@ export async function create({name,preset,graph}){
  return openMedia(doc)
 }
 async function bootstrap(){
+ const label=document.getElementById('projectName')
+ if(label?.textContent==='正在载入')label.textContent='正在打开工作区'
  let docs=await all('projects')
  if(!docs.length){
   const chosen=defaults.templates.find(t=>t.id===requested())
   docs=[await create({name:chosen?.name||'我的工作流',preset:chosen?.id||'story'})]
  }
  const projects=docs.map(d=>({id:d.id,name:d.name,modified:d.modified,count:d.graph.nodes.length})).sort((a,b)=>b.modified.localeCompare(a.modified))
- let free=0
- try{const {quota,usage}=await navigator.storage.estimate();free=quota-usage}catch{}
- return {...defaults,projects,templates:await listTemplates(),root:'本浏览器的站点存储',version:'1.2 Web',engine:!!window.VideoEncoder,free,model:false,jy:{},repair:{}}
+ const free=0
+ return {...defaults,temporary:await temporary(),projects,templates:await listTemplates(),root:'本浏览器的站点存储',version:'1.2 Web',engine:!!window.VideoEncoder,free,model:false,jy:{},repair:{}}
 }
 function update({pid,rev,name,graph}){
  const cleaned=clean(graph)

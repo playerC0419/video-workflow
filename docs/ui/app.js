@@ -30,7 +30,7 @@ class Studio{
  async open(doc){
   this.doc=doc;this.dirty=false;this.errorNode=null;this.failure=''
   this.results=Object.create(null);this.undo=[];this.redo=[];this.lastForm=''
-  localStorage.setItem(web?.projectKey||'videoFlow.project',doc.id)
+  if(web)web.remember(doc.id);else localStorage.setItem('videoFlow.project',doc.id)
   if(!this.g){
    this.g=new Graph({
     spec:this.spec,ports:this.boot.ports,graph:()=>this.doc.graph,pid:()=>this.doc.id,
@@ -52,7 +52,7 @@ class Studio{
   if(doc.busy)this.resume(doc.busy)
  }
  status(msg,bad=false){
-  $('saveState').textContent=msg;$('saveState').classList.toggle('danger',bad)
+  $('saveState').textContent=msg==='已保存'&&this.boot.temporary?'仅本次有效':msg;$('saveState').classList.toggle('danger',bad)
  }
  refresh(){
   $('projectName').textContent=this.doc.name
@@ -362,7 +362,7 @@ fillIcons()
 async function main(){
  const boot=await api('bootstrap'),app=new Studio(boot)
  const prefer=()=>new URLSearchParams(location.hash.slice(1)).get('project')
- const id=boot.projects.find(p=>p.id===prefer())?.id||boot.projects.find(p=>p.id===localStorage.getItem(web?.projectKey||'videoFlow.project'))?.id||
+ const id=boot.projects.find(p=>p.id===prefer())?.id||boot.projects.find(p=>p.id===(web?web.remember():localStorage.getItem('videoFlow.project')))?.id||
    boot.projects.find(p=>!p.name.startsWith('示例 · '))?.id||boot.projects[0].id
  await app.open(await api('state?pid='+id))
  if(prefer())history.replaceState(null,'',location.pathname)

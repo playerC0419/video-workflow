@@ -33,13 +33,14 @@ def pack():
         if 'import.meta.url' in code:raise ValueError('Unresolved module location in '+name)
         modules['wf/'+name]='data:text/javascript;base64,'+b64(code.encode())
     mappings=json.dumps({'imports':modules},separators=(',',':'))
-    entry='import "wf/web/main.js";'
+    entry='import "wf/web/boot.js";'
     page=page.replace("script-src 'self';","script-src data: "+digest(mappings)+" "+digest(entry)+";")
-    page=page.replace('<script type="module" src="./web/main.js"></script>',
+    page=page.replace('<script type="module" src="./web/boot.js"></script>',
                       '<script type="importmap">'+mappings+'</script>\n<script type="module">'+entry+'</script>')
     # The distribution must retain the original notices of all included components.
     for p in [WEB/'ui/Lucide-LICENSE.txt',*sorted((WEB/'vendor').glob('*-LICENSE.txt'))]:
         page=page.replace('</body>',f'<!-- {p.name}\n'+read(p).replace('--','- -')+'\n-->\n</body>')
+    page=page.replace('href="./" class="btn primary"','href="" class="btn primary"')
     if 'src="./' in page or 'href="./' in page:raise ValueError('Relative assets remain')
     return page
 

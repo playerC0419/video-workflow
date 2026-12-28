@@ -8,7 +8,7 @@ const staticRoot=path.resolve(__dirname,'../docs'),prefix='/video-workflow/'
 const types={'.html':'text/html;charset=utf-8','.css':'text/css','.mjs':'text/javascript','.js':'text/javascript','.svg':'image/svg+xml'}
 const brOpts={executablePath:exe,headless:true}
 const opts={timeout:185000}
-async function setup(t,start=''){
+async function setup(t,start='',temporary=false){
  let base=process.env.FLOW_WEB_URL
  if(!base){
   const server=http.createServer((req,res)=>{
@@ -24,6 +24,9 @@ async function setup(t,start=''){
  }
  const br=await chromium.launch(brOpts)
  const p=await br.newPage({viewport:{width:1490,height:890},acceptDownloads:true})
+ if(temporary)await p.addInitScript(()=>{
+  for(const key of ['indexedDB','localStorage'])Object.defineProperty(window,key,{get(){throw new DOMException('Unavailable in this context','SecurityError')}})
+ })
  const errors=[]
  p.on('pageerror',e=>errors.push(e.message))
  p.on('response',r=>{if(r.status()>=400)errors.push(r.status()+' '+r.url())})
@@ -122,6 +125,17 @@ test('Local file, trim on timeline, audio, downloaded video and persisted re-ope
  assert.ok(pcm.some(x=>x!==0))
  await p.reload();await p.waitForSelector('.node[data-kind=edit]')
  await p.click('#history');await p.click('[data-ver=v0002]');await playback()
+})
+test('Restricted storage still allows a clearly marked temporary editing session',opts,async t=>{
+ const {p,playback}=await setup(t,'',true)
+ await p.waitForSelector('#temporary')
+ assert.match(await p.textContent('#temporary'),/临时工作区/)
+ await p.click('#tryDemo');await p.locator('.shot').first().waitFor({timeout:30000})
+ await p.click('.dialogHeader .close');await p.click('#preview');await playback()
+ assert.ok(Math.abs(await p.locator('#player').evaluate(v=>v.duration)-4.8)<.06)
+ await p.reload()
+ await p.waitForSelector('#temporary')
+ assert.equal(await p.locator('#historyCount').textContent(),'')
 })
 test('Local reference matching and mobile viewport',opts,async t=>{
  const {file,dir}=fixture(),{p,add,snap,finished,playback}=await setup(t,'?template=remake')

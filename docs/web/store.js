@@ -1,12 +1,27 @@
 // One database per installation path. Originals, project documents and exports stay here.
 const name='video-workflow:'+new URL('../',import.meta.url).pathname
 export const projectKey=name+':last'
+const tables=['projects','templates','files','versions','cache']
+const scratch=Object.fromEntries(tables.map(k=>[k,new Map()]))
+// Embedded browsers can forbid both IndexedDB and localStorage. Never request extra
+// privileges. Keep a clearly marked, tab-local workspace in that case.
 const db=new Promise((ok,no)=>{
  const req=indexedDB.open(name,1)
- req.onupgradeneeded=()=>{for(const k of ['projects','templates','files','versions','cache'])req.result.createObjectStore(k)}
- req.onsuccess=()=>{const db=req.result;db.onversionchange=()=>db.close();ok(db)}
- req.onerror=()=>no(new Error('浏览器不允许建立本地工作区。请允许此站点在设备上存储数据。'))
-})
+ const timeout=setTimeout(()=>no(new Error('Storage timed out')),6000)
+ req.onupgradeneeded=()=>{for(const k of tables)req.result.createObjectStore(k)}
+ req.onsuccess=()=>{clearTimeout(timeout);const handle=req.result;handle.onversionchange=()=>handle.close();ok(handle)}
+ req.onerror=req.onblocked=()=>{clearTimeout(timeout);no(new Error('Storage unavailable'))}
+}).catch(()=>null)
+export const temporary=async()=>!(await db)
+let lastId
+export function remember(id){
+ if(id!==undefined)lastId=id
+ try{
+  if(id===null)localStorage.removeItem(projectKey)
+  else if(id!==undefined)localStorage.setItem(projectKey,id)
+  return localStorage.getItem(projectKey)||lastId
+ }catch{return lastId}
+}
 async function transact(tables,write,work){
  const database=await db
  return new Promise((resolve,reject)=>{
@@ -27,17 +42,42 @@ async function transact(tables,write,work){
   try{work(store,x=>{result=x},withDoc)}catch(e){reason=e;tr.abort()}
  })
 }
-export function get(k,id){return transact([k],false,(s,done)=>{const r=s(k).get(id);r.onsuccess=()=>done(r.result)})}
-export function all(k){return transact([k],false,(s,done)=>{const r=s(k).getAll();r.onsuccess=()=>done(r.result)})}
-export function put(k,id,data){return transact([k],true,s=>s(k).put(data,id))}
-export function commit(pid,tables,fn){return transact(['projects',...tables],true,(_s,_d,update)=>update(pid,fn))}
-export function removeProject(pid){
+export async function get(k,id){
+ if(!await db)return structuredClone(scratch[k].get(id))
+ return transact([k],false,(s,done)=>{const r=s(k).get(id);r.onsuccess=()=>done(r.result)})
+}
+export async function all(k){
+ if(!await db)return structuredClone([...scratch[k].values()])
+ return transact([k],false,(s,done)=>{const r=s(k).getAll();r.onsuccess=()=>done(r.result)})
+}
+export async function put(k,id,data){
+ if(!await db){scratch[k].set(id,structuredClone(data));return}
+ return transact([k],true,s=>s(k).put(data,id))
+}
+export async function commit(pid,others,fn){
+ if(await db)return transact(['projects',...others],true,(_s,_d,update)=>update(pid,fn))
+ const doc=structuredClone(scratch.projects.get(pid)),writes=[]
+ if(!doc)throw Error('当前临时工作区没有该项目。')
+ const result=fn(doc,k=>({put:(value,key)=>writes.push([k,key,structuredClone(value)])}))
+ for(const [k,key,value] of writes)scratch[k].set(key,value)
+ scratch.projects.set(pid,structuredClone(doc))
+ return result
+}
+export async function removeProject(pid){
+ if(!await db){
+  scratch.projects.delete(pid)
+  for(const k of ['files','versions'])for(const key of scratch[k].keys())if(key.startsWith(pid+'/'))scratch[k].delete(key)
+  return
+ }
  return transact(['projects','files','versions'],true,s=>{
   s('projects').delete(pid)
   for(const k of ['files','versions'])s(k).delete(IDBKeyRange.bound(pid+'/',pid+'/\uffff'))
  })
 }
-export function eraseCache(){return transact(['cache'],true,s=>s('cache').clear())}
+export async function eraseCache(){
+ if(!await db){scratch.cache.clear();return}
+ return transact(['cache'],true,s=>s('cache').clear())
+}
 export function uid(prefix){return prefix+crypto.randomUUID().replaceAll('-','').slice(0,12)}
 export function stamp(){return new Date().toLocaleString('sv-SE').slice(0,19)}
 export function checkRev(doc,rev){
