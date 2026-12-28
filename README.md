@@ -2,7 +2,23 @@
 
 用节点搭建一条可以反复修改的剪辑流程。从一句想法、一组素材或一条参考片开始，逐镜检查编排结果，改动某一帧，再导出视频或分轨文件。工作台包括 19 种节点、7 个起始模板，支持框选节点保存模块、旁路比较、撤销和版本恢复。
 
-[下载 Windows 版源码包](https://github.com/playerC0419/video-workflow/archive/refs/heads/main.zip) · [节点与剪辑说明](GUIDE.md) · [依赖与素材说明](NOTICE.md)
+**[直接打开网页镜像](https://playerc0419.github.io/video-workflow/)** · [用示例体验分镜](https://playerc0419.github.io/video-workflow/?template=demo) · [下载 Windows 版源码包](https://github.com/playerC0419/video-workflow/archive/refs/heads/main.zip) · [节点与剪辑说明](GUIDE.md) · [依赖与素材说明](NOTICE.md)
+
+## 浏览器版
+
+[打开画布](https://playerc0419.github.io/video-workflow/) · [按参考节奏剪](https://playerc0419.github.io/video-workflow/?template=remake) · [已有视频精修](https://playerc0419.github.io/video-workflow/?template=polish)
+
+无需安装即可拖入视频和照片，保存工作流、修改分镜、预览、标注和下载短片。点击「试剪示例」会创建独立项目，用三张程序生成的风景画面体验操作。建议使用新版桌面 Chrome 或 Edge。左下角有使用指南。
+
+| 能力 | 网页镜像 | Windows 桌面版 |
+| --- | --- | --- |
+| 画布、模板、模块与剪点 | 支持，保存在当前浏览器 | 支持，保存在所选磁盘 |
+| 参考片与检索 | 采样拆镜、色彩与构图匹配、手动或通用检索词 | FFmpeg 拆镜，可选本机图文模型 |
+| 局部精修 | 框选与涂抹、锐化、亮度、冷暖、模糊、精修图叠入 | 另有本机 AI 模型、跟踪和精修单 |
+| 导出 | 上限 1080p、180 秒、7200 帧，优先 MP4，设备不支持时尝试 WebM | 最高 4K，可生成分轨精修包和剪映草稿 |
+| 回改 | 版本、标记、时间线、字幕、来源清单 | 另有本机项目文件和独立审片页 |
+
+浏览器版利用设备本身的解码和编码能力，自动帧率为 25 fps。大文件、复杂编码、光流补帧和精确音频处理建议使用桌面版。网页不会上传原始素材。刷新页面后可在同一浏览器继续使用。浏览器空间不足、清除网站数据或关闭隐私窗口可能移除本地项目，请保留原件并下载重要版本。
 
 ## 选择起点
 
@@ -60,6 +76,10 @@ py -3.12 -m venv .venv
 .\.venv\Scripts\python.exe -m unittest discover -s tests -p "test_*.py"
 node --test tests/test_review.cjs
 node --test tests/test_studio.cjs
+node --test tests/test_web.cjs
+.\.venv\Scripts\python.exe tools\schema.py --check
 ```
 
-桌面浏览器测试依赖已安装的 Playwright 和 Chromium。可通过 `CHROME_PATH` 指定 Chrome 或 Edge。设置 `FLOW_FX=1` 可检查参考片、局部精修和分轨导出。使用合成素材的常规测试不会改动已有项目。未安装选镜模型时，对应模型测试自动跳过。
+GitHub Pages 发布 `main` 分支的 `/docs`。镜像使用相对路径，无需后端。可在仓库根目录执行 `python -m http.server 8080 --bind 127.0.0.1 --directory docs` 后打开 [本机测试页](http://127.0.0.1:8080/)。节点定义变更后用 `python tools/schema.py` 重新生成浏览器配置文件。
+
+浏览器测试依赖已安装的 Playwright 和 Chromium。可通过 `CHROME_PATH` 指定 Chrome 或 Edge。设置 `FLOW_FX=1` 可检查参考片、局部精修和分轨导出。使用合成素材的常规测试不会改动已有项目。未安装选镜模型时，对应模型测试自动跳过。

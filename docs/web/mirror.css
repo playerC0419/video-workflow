@@ -1,0 +1,49 @@
+/* Browser-only controls alongside the desktop editor. */
+.rightOff #right *, .leftOff #left *{visibility:hidden!important;pointer-events:none;transition:none!important}
+.webBadge{font-size:11px;line-height:20px;font-weight:600;color:var(--teal);padding:0 7px;border-radius:6px;background:var(--tint);margin-left:-3px}
+#tryDemo{color:var(--teal);border:1px solid #c5e0d7}
+#tryDemo:not(:disabled):hover{background:var(--tint)}
+.webNote{line-height:1.75;color:#587369;margin:12px 0}
+.credits{white-space:pre-wrap;word-break:break-word;font-family:inherit;font-size:12px;line-height:1.6;color:var(--sub);border-radius:8px;padding:12px;background:#f4f7f5}
+#statusbar .desktopLink{font-weight:600;color:var(--teal);padding-inline:8px}
+#statusbar #folder{padding-inline:6px}
+#statusbar #guide{overflow:hidden;text-overflow:ellipsis;min-width:0}
+#nodesTab,#mediaTab,#blocksTab{white-space:nowrap}
+.dialogBody p + p{margin-top:10px}
+#top>*{flex-shrink:0}
+#top .project{flex:0 1 auto;min-width:0}
+#projectName{min-width:0}
+#top .grow{flex:1 1 auto}
+#folder span{font-size:12px}
+@media(max-width:1330px){
+ #top .webBadge,#saveState{display:none}
+ #top #tryDemo span,#statusbar #guide{display:none}
+ #top #tryDemo{width:33px;padding:0;border-color:transparent}
+}
+@media(max-width:1050px){
+ #top #tryDemo{display:none}
+ #top #templates{display:inline-flex}
+ #projectName{max-width:125px}
+}
+@media(max-width:820px){
+ #top #tryDemo{display:inline-flex}
+ #top #templates{display:inline-flex}
+ #statusbar #folder span{display:none}
+ #statusbar{padding:0 8px;gap:4px}
+ .brand{margin-right:0}
+ #top #preview{padding-inline:7px}
+ #work #right,#work #left{z-index:5}
+}
+@media(max-width:570px){
+ #top{padding:0 5px;gap:3px}
+ #top #tryDemo{display:none}
+ #top #templates,#top #plan,#top #preview,#top #options{width:36px;min-height:36px;padding:0}
+ #top #projectName{max-width:36vw;font-size:13px}
+ #top #projects{padding-inline:5px}
+ #statusbar #engine{font-size:10px}
+ #statusbar .desktopLink,#statusbar #folder,#history{padding:0 4px;gap:4px}
+ #statusbar .desktopLink span{font-size:12px}
+ #preview svg,#plan svg,#templates svg{margin:0}
+ .dialogFooter .btn,.dialogFooter .bare{white-space:normal;line-height:1.4}
+}
+@media(max-width:380px){#statusbar .desktopLink span{display:none}}

@@ -240,7 +240,7 @@ export class Review{
    const idx=r.summary.shots.findLastIndex(s=>s.at<=v.currentTime)
    strip.forEach((b,i)=>b.classList.toggle('active',i===idx))
   }
-  v.onerror=()=>{if(d.open&&$('player')===v)q('.playerBox',d).insertAdjacentHTML('beforeend',tip('浏览器无法播放该视频。可打开版本文件夹，用本机播放器查看。','warn'))}
+  v.onerror=()=>{if(d.open&&$('player')===v)q('.playerBox',d).insertAdjacentHTML('beforeend',tip(web?'浏览器无法播放该视频。请尝试下载或更换浏览器。':'浏览器无法播放该视频。可打开版本文件夹，用本机播放器查看。','warn'))}
   let notes=r.notes
   const store=async rows=>{
    $('addNote').disabled=true;$('noteList').inert=true

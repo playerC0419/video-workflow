@@ -1,4 +1,4 @@
-import {$,q,all,esc,icon,clone,menu,closePopup,toast,thumb,portColor,tidy} from './ui.js'
+import {web,$,q,all,esc,icon,clone,menu,closePopup,toast,thumb,portColor,tidy} from './ui.js'
 const W=218,H=169
 const newid=()=> 'n'+crypto.randomUUID().replaceAll('-','').slice(0,13)
 const clamp=(n,a,b)=>Math.max(a,Math.min(n,b))
@@ -195,7 +195,7 @@ export class Graph {
     content='<div class="nodeInfo"><b>'+({brief:'按创作想法编排',source:'按输入顺序',quality:'画面质量优先',day:'从明亮到夜色'}[cfg.mode])+'</b><p>'+(cfg.seconds?cfg.seconds+' 秒 / 镜':'自动选择镜头长度')+'</p></div>'
     foot=cfg.keep?'保留原声':'关闭原声'
   }else if(type==='out'){
-    content='<div class="nodeInfo outputInfo"><b>'+cfg.size+'p <em>·</em> '+(cfg.fps==='auto'?'跟随帧率':cfg.fps+' fps')+'</b><p>MP4 <em>·</em> H.264</p></div>'
+    content='<div class="nodeInfo outputInfo"><b>'+cfg.size+'p <em>·</em> '+(cfg.fps==='auto'?(web?'25 fps':'跟随帧率'):cfg.fps+' fps')+'</b><p>'+(web?'MP4 或 WebM':'MP4 <em>·</em> H.264')+'</p></div>'
     foot=cfg.title||'跟随项目名称'
   }else{
     const lines={select:[cfg.match||'按条件过滤',cfg.omit?'排除 '+cfg.omit:'时长 ≥ '+cfg.minSec+' 秒'],pool:['素材 A + 素材 B',cfg.unique?'区间去重':'全部保留'],

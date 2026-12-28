@@ -279,7 +279,7 @@ export class StudioFX{
    $('powerValue').textContent=$('power').value+'%';$('softValue').textContent=$('soft').value+'%'
    $('imageParams').hidden=!['background','replace'].includes(action)
    $('backColor').hidden=action!=='background'||!!$('insertImage').value
-   $('operationHint').textContent=({auto:'按关键词选择增强、消除、调光等处理。复杂改图可保存精修单。',erase:'框住目标或只涂抹要移除的地方。连续补全可能有闪烁。',background:'自动识别主体。可改成纯色或选择项目素材库里的背景图片。',replace:'请选择与画面同构图的整帧精修图，多帧回填时选区会保持静止。',detail:'用本机超分辨率模型增强细节，输出尺寸保持不变。'})[action]||'只在所选区域和时间内生效。'
+   $('operationHint').textContent=web?({auto:'支持提亮、压暗、冷暖、锐化或模糊。AI 补全请用桌面版。',detail:'网页使用锐化滤镜。AI 细节增强在桌面版运行。',replace:'选择整帧尺寸的精修图。仅覆盖选区。'}[action]||'按当前选区应用画面调整。'):({auto:'按关键词选择增强、消除、调光等处理。复杂改图可保存精修单。',erase:'框住目标或只涂抹要移除的地方。连续补全可能有闪烁。',background:'自动识别主体。可改成纯色或选择项目素材库里的背景图片。',replace:'请选择与画面同构图的整帧精修图，多帧回填时选区会保持静止。',detail:'用本机超分辨率模型增强细节，输出尺寸保持不变。'})[action]||'只在所选区域和时间内生效。'
    invalidate()
   }
   all('.patchParams input,.patchParams textarea,.patchParams select',d).forEach(el=>el.oninput=update)
