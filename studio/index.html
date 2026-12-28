@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1,maximum-scale=1">
+<meta name="flow-key" content="__FLOW_KEY__">
+<title>视频工作流</title>
+<link rel="icon" type="image/svg+xml" href="/brand.svg">
+<link rel="stylesheet" href="/style.css">
+<link rel="stylesheet" href="/studiofx.css">
+</head>
+<body>
+<div id="app">
+<header id="top">
+  <div class="brand"><img src="/brand.svg" alt="" width="36" height="36"><strong>视频工作流</strong></div>
+  <div class="divider"></div>
+  <button class="bare project" id="projects" title="切换或新建项目"><span id="projectName">正在载入</span><i data-icon="ChevronDown"></i></button>
+  <button class="ico" id="rename" title="重命名项目"><i data-icon="Pencil"></i></button>
+  <span id="saveState" class="muted"></span>
+  <div class="grow"></div>
+  <div class="actionset top-left"><button class="ico" id="undo" title="撤销  Ctrl + Z" disabled><i data-icon="Undo2"></i></button><button class="ico" id="redo" title="重做  Ctrl + Shift + Z" disabled><i data-icon="Redo2"></i></button></div>
+  <div class="divider short"></div>
+  <button class="bare" id="templates" title="从模板开始或将当前流程保存为模板"><i data-icon="LayoutGrid"></i><span>流程模板</span></button>
+  <button class="btn" id="plan" title="生成并查看分镜，不渲染视频"><i data-icon="ListVideo"></i><span>看分镜</span></button>
+  <div class="runGroup"><button class="btn primary" id="preview" title="运行并生成低分辨率预览"><i data-icon="Play"></i><span>运行预览</span></button><button id="runMenu" class="btn primary" title="导出成片或选择运行终点"><i data-icon="ChevronDown"></i></button></div>
+  <button class="ico" id="options" title="保存模板、导入和导出流程"><i data-icon="Ellipsis"></i></button>
+</header>
+<div id="work">
+  <aside id="left">
+    <div class="tabs"><button class="active" id="nodesTab">节点库</button><button id="blocksTab">模块</button><button id="mediaTab">素材<span id="mediaCount"></span></button><span class="grow"></span><button class="ico" id="leftClose" title="收起左栏"><i data-icon="PanelLeftClose"></i></button></div>
+    <div class="search"><i data-icon="Search"></i><input id="search" type="search" autocomplete="off" placeholder="搜索节点" aria-label="搜索节点或素材"></div>
+    <div id="library"></div>
+    <button id="how" class="bare help"><i data-icon="CircleHelp"></i>使用指南<span class="grow"></span><kbd>?</kbd></button>
+  </aside>
+  <section id="canvas" tabindex="0" aria-label="节点流程画布">
+    <div id="world"><svg id="wires" xmlns="http://www.w3.org/2000/svg" width="1" height="1"></svg><div id="cards"></div></div>
+    <div class="corner leftCorner">
+      <button class="ico floating" id="leftOpen" title="展开节点库"><i data-icon="PanelLeft"></i></button>
+      <div class="floating" id="tools"><button class="ico chosen" id="moveNodes" title="选择与拖动节点"><i data-icon="MousePointer2"></i></button><button class="ico" id="pan" title="移动画布，或按住空格拖动"><i data-icon="Hand"></i></button></div>
+    </div>
+    <div class="corner rightCorner"><button class="floating bare" id="layout" title="按连接顺序自动排版"><i data-icon="Workflow"></i>整理布局</button><button class="ico floating" id="rightOpen" title="展开参数栏"><i data-icon="PanelRight"></i></button></div>
+    <div id="emptyGraph" hidden><i data-icon="GitBranch"></i><h2>从一个节点开始</h2><p>将节点拖入画布，或从已有模板开始。</p><button class="btn" id="blankTemplates">选择模板</button></div>
+    <div class="corner zoomCorner"><div class="floating zoom"><button class="ico" id="less" title="缩小"><i data-icon="Minus"></i></button><button id="percent" title="恢复 100%">100%</button><button class="ico" id="more" title="放大"><i data-icon="Plus"></i></button><span class="divider short"></span><button class="ico" id="fit" title="适应画布  F"><i data-icon="Maximize2"></i></button></div></div>
+    <div id="overview" class="floating"><svg id="mini" viewBox="0 0 150 88"></svg></div>
+    <div id="hint" role="status"></div>
+    <div id="running" hidden><div class="line"><div class="spinner"></div><b id="runTitle"></b><span class="grow"></span><span id="runPct"></span><button class="ico" id="cancel" title="停止运行"><i data-icon="Square"></i></button></div><div class="progress"><div id="runBar"></div></div></div>
+    <div id="dropzone" hidden><i data-icon="Upload"></i>松开后将文件复制到当前项目</div>
+  </section>
+  <aside id="right">
+    <div class="tabs" id="propertiesTabs"><button id="propTab" class="active">节点参数</button><button id="resultTab">运行结果</button><div class="grow"></div><button class="ico" id="rightClose" title="收起右栏"><i data-icon="PanelRightClose"></i></button></div>
+    <div id="inspector"></div>
+    <div id="footAction"></div>
+  </aside>
+</div>
+<footer id="statusbar">
+  <span id="engine" title="本机工作台"><span class="live"></span>本机运行</span>
+  <div class="divider short"></div><span id="stats"></span><span class="grow"></span><span id="guide">拖动圆点连线 · 拉到空白处添加下一步 · 点连线插入节点</span>
+  <span class="grow"></span><button class="bare" id="history"><i data-icon="History"></i>版本记录<span id="historyCount"></span></button>
+  <button class="ico" id="folder" title="打开项目文件夹"><i data-icon="FolderOpen"></i></button>
+</footer>
+</div>
+<div id="popup" hidden></div>
+<div id="toast" role="status" hidden></div>
+<dialog id="modal"></dialog>
+<input type="file" id="importFile" accept="application/json,.json" hidden>
+<input type="file" id="srtFile" accept=".srt,.txt" hidden>
+<script type="module" src="/app.js"></script>
+</body></html>

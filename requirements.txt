@@ -1,0 +1,8 @@
+# Tested on Windows x64 with Python 3.12. FFmpeg and FFprobe are separate executables.
+Pillow==12.2.0
+numpy==2.4.6
+opencv-contrib-python==4.13.0.92
+requests==2.34.2
+# Optional for local Chinese image retrieval
+onnxruntime==1.31.1
+tokenizers==0.23.3
